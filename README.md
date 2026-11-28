@@ -1,3 +1,15 @@
+# Wavelets: señales causales y predicción de BTC
+
+**Novedad de noviembre de 2026:** el código del estudio LSTM+ que antes sólo estaba enlazado desde Drive está disponible en [notebooks/Wlt_Lstm_2325_v1.ipynb](notebooks/Wlt_Lstm_2325_v1.ipynb). Consultar su [guía técnica OOF](docs/README-Wlt-Lstm-2325-v1-OOF.md). Se incluye también [la variante anterior](notebooks/Wlt_Lstm_2325.ipynb).
+
+Para una revisión breve del proyecto, empezar por [Wavelets.ipynb](Wavelets.ipynb), centrado en MODWT causal, XGBoost y evaluación temporal. Para estudiar atención y señales auxiliares, pasar a LSTM+.
+
+Las nuevas copias conservan código y texto, con salidas limpiadas. Los datos de BTC y las rutas de Drive se configuran en cada notebook; no están incluidos. Las nuevas importaciones se registran en [source_manifest.json](docs/source_manifest.json). [requirements.txt](requirements.txt) es un inventario de dependencias, no un entorno congelado y validado para todos los experimentos.
+
+No se ejecutó un entrenamiento completo durante esta sincronización. Las métricas históricas del texto siguiente no son resultados nuevos de la versión OOF.
+
+---
+
 # Wavelets
 
 ## BTC · Pronóstico multihorizonte con wavelets causales, Fourier y LSTM
@@ -122,3 +134,7 @@ Los Parquet contienen el origen, tiempo UTC en segundos Unix, régimen, objetivo
 ### 8. Límites para leer el experimento
 
 Las familias Fourier mantienen fija la duración y cambian la resolución de los retornos. Las comparaciones de memoria requieren controlar también la disponibilidad de microestructura. Un pronóstico emitido cada ocho minutos se solapa con otros para horizontes superiores a esa cadencia. Por eso interesan el tamaño efectivo, la cobertura temporal y la comparación emparejada además de la métrica puntual. La implementación registra configuraciones, predicciones y métricas; el rendimiento, el tiempo de cómputo y la memoria máxima deben establecerse con una corrida identificada.
+
+## Verificación de esta publicación
+
+[Informe estático por archivo](docs/validation.json). Valida estructura y sintaxis; no sustituye la ejecución con datos ni la evaluación de los modelos.

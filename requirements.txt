@@ -1,0 +1,17 @@
+# Dependency inventory; use the selected notebook setup cell for its exact environment.
+# Optional model families may require only a subset. No single environment lock is claimed.
+arch
+duckdb
+matplotlib
+numpy
+pandas
+pyarrow
+PyWavelets
+requests
+scikit-learn
+scipy
+seaborn
+shap
+statsmodels
+torch
+xgboost

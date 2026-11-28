@@ -1,0 +1,22 @@
+[
+  {
+    "repo": "Wavelets",
+    "path": "notebooks/Wlt_Lstm_2325_v1.ipynb",
+    "source_name": "Wlt+Lstm_2325_v1.ipynb",
+    "source_id": "1SfE6Uo6hwj4_SJupUOdiVVjPfzbOyi5b",
+    "modified": "2026-11-15T05:18:04.186Z",
+    "source_sha256": "89501734a48698cf084864c02b9e6e949b83013e161e0229ab6850004309a2a0",
+    "published_sha256": "91bea0e2af32d8cdd73eab9bb1100fb82691113d0628e4b1ee694d925926b752",
+    "outputs_removed": true
+  },
+  {
+    "repo": "Wavelets",
+    "path": "notebooks/Wlt_Lstm_2325.ipynb",
+    "source_name": "Wlt+Lstm_2325.ipynb",
+    "source_id": "1mhw8cY4LIbd3vYxGbAuQ1-4GGYdU_cc4",
+    "modified": "2026-11-14T05:19:33.158Z",
+    "source_sha256": "4f1126d9051aaa6a806fc3798dd571ede56b5727e1365ab4ecfe4f29c0511497",
+    "published_sha256": "29294176883b0c12ed99b05f54b6319fcf123de342d4cdeeb9afe851d10d03c9",
+    "outputs_removed": true
+  }
+]

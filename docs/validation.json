@@ -1,0 +1,36 @@
+{
+  "review_date": "2026-11-27",
+  "scope": "default branch files and imported notebook snapshots",
+  "method": "JSON format and Python AST parsing; standard one-line notebook magics excluded from AST",
+  "full_dataset_execution": false,
+  "files": [
+    {
+      "repo": "Wavelets",
+      "path": "Wavelets.ipynb",
+      "checked": 19,
+      "skipped": [],
+      "errors": []
+    },
+    {
+      "repo": "Wavelets",
+      "path": "Wavelets_VNP_BTC.ipynb",
+      "checked": 64,
+      "skipped": [],
+      "errors": []
+    },
+    {
+      "repo": "Wavelets",
+      "path": "notebooks/Wlt_Lstm_2325.ipynb",
+      "checked": 34,
+      "skipped": [],
+      "errors": []
+    },
+    {
+      "repo": "Wavelets",
+      "path": "notebooks/Wlt_Lstm_2325_v1.ipynb",
+      "checked": 31,
+      "skipped": [],
+      "errors": []
+    }
+  ]
+}
