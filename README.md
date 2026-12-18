@@ -1,21 +1,21 @@
-# Wavelets: señales causales para pronosticar la volatilidad de BTC
+# Wavelets: causal signals for BTC volatility forecasting
 
 > EN: Causal MODWT (db4) wavelet features for BTC realized-volatility forecasting at 10 s; XGBoost beats persistence out of sample (R² 0.27 vs −0.05). Includes a 24-experiment LSTM + attention + memory design across 9 horizons.
 
-Descomposición wavelet **causal** (sin mirar el futuro) de los retornos de BTC a 10 s, usada como insumo para pronosticar la volatilidad realizada. El repositorio va de un modelo limpio y auditable (MODWT + XGBoost) a una campaña multihorizonte con LSTM, atención y memoria de episodios históricos.
+**Causal** wavelet decomposition of 10-second BTC returns, using only past information, to produce features for realized-volatility forecasting. The repository covers a clean, auditable reference model (MODWT + XGBoost) and a multi-horizon series of experiments using LSTM, attention, and memory of historical episodes.
 
-**Pregunta:** ¿la energía por escala de una wavelet causal contiene información sobre la volatilidad futura que no capturan la persistencia ni la media histórica?
+**Question:** Does scale-specific energy from a causal wavelet contain information about future volatility beyond what persistence and the historical mean capture?
 
-## Resultado clave: `Wavelets.ipynb` (test intacto, 15 % final)
+## Key result: `Wavelets.ipynb` (untouched test set, final 15%)
 
-Objetivo: log de la volatilidad realizada del **minuto siguiente** (6 barras de 10 s).
+Target: log realized volatility over the **next minute** (six 10-second bars).
 
-| Modelo | R² | RMSE | MAE | Mejora de MAE vs persistencia |
+| Model | R² | RMSE | MAE | MAE improvement vs. persistence |
 |---|---:|---:|---:|---:|
-| **XGBoost con energía wavelet** | **0,266** | **0,983** | **0,598** | **+6,1 %** |
-| XGBoost wavelet + calendario UTC | 0,277 | 0,976 | 0,602 | +5,4 % |
-| Persistencia causal | −0,048 | 1,175 | 0,637 | — |
-| Media de desarrollo | −0,103 | 1,205 | 0,816 | −28,2 % |
+| **XGBoost with wavelet energy** | **0.266** | **0.983** | **0.598** | **+6.1%** |
+| Wavelet XGBoost + UTC calendar | 0.277 | 0.976 | 0.602 | +5.4% |
+| Causal persistence | −0.048 | 1.175 | 0.637 | — |
+| Development-set mean | −0.103 | 1.205 | 0.816 | −28.2% |
 
 ```mermaid
 xychart-beta
@@ -25,70 +25,70 @@ xychart-beta
     bar [0.266, 0.277, -0.048, -0.103]
 ```
 
-- Con tres features (energía suavizada de los detalles j1–j3), el modelo explica el 27 % de la varianza fuera de muestra, mientras que persistencia y media quedan por debajo de cero.
-- El calendario mejora R² pero empeora levemente el MAE, así que no domina.
-- **Proxy de volatilidad wavelet** (rama `vpn_btc`): en una regresión OLS de la RV sobre `log_vol_wlt`, R² = 0,142 con 105.408 observaciones a 5 min.
+- With three features (smoothed energy of the j1–j3 detail coefficients), the model explains 27% of the out-of-sample variance. Persistence and the mean both have negative R².
+- Calendar features improve R² and slightly worsen MAE, so they do not improve every metric.
+- **Wavelet volatility proxy** (`vpn_btc` branch): an OLS regression of RV on `log_vol_wlt` gives R² = 0.142 on 105,408 5-minute observations.
 
 **Stack:** Python · PyWavelets · XGBoost · PyTorch · DuckDB · PyArrow · statsmodels · SHAP
 
-## Datos
+## Data
 
-- BTCUSDT a 1 s (2023–2025), agregado a barras de 10 s. Para el estudio de convergencia, 3,16 M observaciones de `r2`.
-- Retornos logarítmicos firmados; huecos sin relleno; la wavelet se reinicia tras segmentos inválidos.
+- 1-second BTCUSDT (2023–2025), sampled at nominal 10-second intervals in the reference notebook. The convergence study uses 3.16 million `r2` observations.
+- The reference notebook sorts and deduplicates the input, then samples every tenth row before computing signed log returns. This assumes a continuous one-second series. The one-sided wavelet filter uses zero-filled missing inputs and carries its state across gaps.
 
-## Punto de partida: volatilidad base
+## Starting point: baseline volatility
 
-En la [volatilidad base](docs/volatilidad_base/README.md), los retornos a 1 s tienen 45 % de ceros y curtosis de 727, y la persistencia GARCH es ≈ 1 a 10 s. Por eso se trabaja con barras de 10 s y se exige superar a la persistencia, que es un baseline difícil cuando la volatilidad es casi integrada.
+In the [baseline volatility analysis](docs/volatilidad_base/README.md), 45% of 1-second returns are zero, kurtosis is 727, and GARCH persistence is ≈ 1 at 10 s. This motivates the use of 10-second bars and the requirement to beat persistence, a strong baseline when volatility is nearly integrated.
 
-## Proceso
+## Workflow
 
-| Fecha (edición) | Etapa | Decisión |
+| Date (revision) | Stage | Decision |
 |---|---|---|
-| dic-2025 → ene-2026 | Wavelets truncadas y wavelets de volatilidad sobre BTC | Elegir db4, tres niveles y la aproximación a3 |
-| ene-2026 | Rama `vpn_btc`: proxy de volatilidad no paramétrica por wavelet a 10 y 15 s | Trabajar siempre con `shift(1)`: features solo pasadas |
-| feb-2026 | Rama `FV2`: volatilidad Fourier sobre niveles de frecuencia agregados | Combinar el canal espectral de [fourier](https://github.com/Miguithub/fourier) con wavelets |
-| oct-2026 | **`Wavelets.ipynb`**: MODWT causal + XGBoost con split 70/15/15 purgado | Modelo de referencia (resultado de arriba) |
-| oct-2026 | Convergencia asintótica (KS y overlap) para elegir el tamaño de ventana | Para `r2`, n = 50.000 alcanza una similitud de 0,92 con el umbral de 95 % |
-| nov-2026 | **`notebooks/Wlt_Lstm_2325_v1.ipynb`** (LSTM+ con señales OOF) | Campaña multihorizonte |
+| Dec 2025 → Jan 2026 | Truncated wavelets and volatility wavelets on BTC | Select db4, three levels, and the a3 approximation |
+| Jan 2026 | `vpn_btc` branch: nonparametric wavelet volatility proxy at 10 and 15 s | Always use `shift(1)` to restrict features to past information |
+| Feb 2026 | `FV2` branch: Fourier volatility across aggregated frequency levels | Combine the spectral channel from [fourier](https://github.com/Miguithub/fourier) with wavelets |
+| Oct 2026 | **`Wavelets.ipynb`**: causal MODWT + XGBoost with a purged 70/15/15 split | Reference model (result above) |
+| Oct 2026 | Asymptotic convergence (KS and overlap) for window-size selection | For `r2`, n = 50,000 reaches 0.92 similarity at the 95% threshold |
+| Nov 2026 | **`notebooks/Wlt_Lstm_2325_v1.ipynb`** (LSTM+ with OOF signals) | Multi-horizon experiments |
 
-### Modelo limpio (`Wavelets.ipynb`)
-1. MODWT db4 de tres niveles por convolución unilateral (filtros dilatados, calentamiento de 49 barras).
-2. Features: energía suavizada de j1, j2 y j3, rezagada una barra.
-3. Split cronológico 70/15/15 con purga del horizonte. Validación solo para early stopping (2.000 árboles como máximo, profundidad 6, η = 0,05) y test usado una sola vez.
+### Reference implementation (`Wavelets.ipynb`)
+1. Three-level db4 MODWT using one-sided convolution (dilated filters, 49-bar warm-up).
+2. Features: smoothed energy of j1, j2, and j3, lagged by one bar.
+3. Chronological 70/15/15 split with horizon-based purging. Validation is used only for early stopping (maximum 2,000 trees, depth 6, η = 0.05), and the test set is used once.
 
-### Campaña LSTM+ (`notebooks/Wlt_Lstm_2325_v1.ipynb`)
-- **4 objetivos × 9 horizontes** (10 s a 1 h): `r2` puntual y acumulada, log-volatilidad wavelet puntual y acumulada.
-- **24 experimentos registrados**: persistencia, media, AR-BIC, HAR, GARCH, EWMA, EMA, XGBoost, LSTM, LSTM multiescala y 12 variantes con memoria y atención (simple, cruzada, rica y kernel de Dirichlet/Fejér), más ablaciones sin wavelet, sin Fourier y sin resumen global.
-- Dos familias Fourier (1 s y 10 s) sobre la misma duración de 6 h, publicadas solo al cierre del bloque.
-- Walk-forward en tres folds, escalado robusto ajustado en train, memoria que solo consulta episodios ya madurados y bootstrap por días UTC frente a persistencia.
-- La guía técnica está en [`docs/README-Wlt-Lstm-2325-v1-OOF.md`](docs/README-Wlt-Lstm-2325-v1-OOF.md).
+### LSTM+ experiments (`notebooks/Wlt_Lstm_2325_v1.ipynb`)
+- **4 targets × 9 horizons** (10 s to 1 h): point and cumulative `r2`, and point and cumulative wavelet log volatility.
+- **24 recorded experiments**: persistence, mean, AR-BIC, HAR, GARCH, EWMA, EMA, XGBoost, LSTM, multiscale LSTM, and 12 memory and attention variants (simple, cross, rich, and Dirichlet/Fejér kernel), plus ablations without wavelets, Fourier, or a global summary.
+- Two Fourier feature families (1 s and 10 s) over the same 6-hour span, available only at block close.
+- Three-fold walk-forward evaluation, robust scaling fitted on training data, memory restricted to episodes whose targets are already observable, and a UTC-day bootstrap comparison against persistence.
+- See the technical guide in [`docs/README-Wlt-Lstm-2325-v1-OOF.md`](docs/README-Wlt-Lstm-2325-v1-OOF.md).
 
-## Estructura
+## Repository structure
 
-| Archivo | Función |
+| File | Purpose |
 |---|---|
-| `Wavelets.ipynb` | MODWT causal + XGBoost: resultado de referencia |
-| `Wavelets_VNP_BTC.ipynb` | Proxy de volatilidad wavelet y regresión sobre RV |
-| `notebooks/Wlt_Lstm_2325_v1.ipynb` | Campaña LSTM+ con señales OOF (versión más reciente) |
-| `notebooks/Wlt_Lstm_2325.ipynb` | Versión anterior de LSTM+ |
-| `docs/volatilidad_base/` | Resumen del análisis preexperimental de volatilidad |
+| `Wavelets.ipynb` | Causal MODWT + XGBoost: reference result |
+| `Wavelets_VNP_BTC.ipynb` | Wavelet volatility proxy and regression on RV |
+| `notebooks/Wlt_Lstm_2325_v1.ipynb` | LSTM+ experiments with OOF signals (latest version) |
+| `notebooks/Wlt_Lstm_2325.ipynb` | Earlier LSTM+ version |
+| `docs/volatilidad_base/` | Summary of the pre-experimental volatility analysis |
 
-## Reproducir
+## Reproduction
 
-1. Abrir `Wavelets.ipynb` en Colab y apuntar a un Parquet de 1 s con `timestamp` y `close` (`BTC_PARQUET_PATH`).
+1. Open `Wavelets.ipynb` in Colab. The notebook mounts Drive at `/content/drive`. Set `DATA_PATH` to a 1-second Parquet file containing `close` and either `time` or `close_time` (in milliseconds for `close_time`).
 2. `pip install -r requirements.txt`.
-3. Ejecutar en orden: preparación de barras de 10 s → MODWT → features → split → modelo → test.
-4. Para LSTM+: revisar `SOURCE`, `COL` y `MASTER` en la celda de configuración y lanzar el **Control maestro**. Las salidas quedan en `resultados LSTM_10seg_2325_v1/` por familia, fold, experimento y semilla.
+3. Run the steps in order: 10-second bar preparation → MODWT → feature engineering → split → model → test.
+4. For LSTM+, set `BTC_PARQUET_PATH` if needed, review `SOURCE`, `COL`, and `MASTER` in the configuration cell, and run **Control maestro**. The configured output folder is `resultados LSTM_10seg_2325_v1/`, organized by family, fold, experiment, and seed.
 
-## Ramas
+## Branches
 
-| Rama | Contenido |
+| Branch | Contents |
 |---|---|
-| `main` | Modelo limpio y campaña LSTM+ |
-| `vpn_btc` | Proxy de volatilidad no paramétrica por wavelet (10 y 15 s) |
-| `FV2` | Volatilidad Fourier sobre niveles de frecuencia agregados |
+| `main` | Reference implementation and LSTM+ experiments |
+| `vpn_btc` | Nonparametric wavelet volatility proxy (10 and 15 s) |
+| `FV2` | Fourier volatility across aggregated frequency levels |
 
-## Límites
+## Limitations
 
-- El resultado de XGBoost corresponde a un horizonte (1 minuto) y un único corte temporal. La estabilidad por régimen se evalúa en la campaña LSTM+ con walk-forward.
-- La energía wavelet es un proxy de la variación y no de la dirección del precio.
+- The XGBoost result covers one horizon (1 minute) and one chronological split. Stability across regimes is assessed in the LSTM+ walk-forward experiments.
+- Wavelet energy is a proxy for variation. It does not measure price direction.
